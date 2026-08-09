@@ -19,9 +19,12 @@ harness to be present or configured to function.
 
 ### Bootstrap
 
-Initialize a project’s combobulate configuration from a remote manifest (JSON, fetched via URL). Bootstrap
-manifests are comprehensive — they describe a wide range of project types and configurations in a single
-document. Users opt in to specific features via flags passed at bootstrap time. The flag system enables a
+Initialize the combobulate layer for an existing project. Bootstrap does not scaffold or create the
+project itself — the project already exists, with whatever code and structure it has. Bootstrap
+establishes the project’s relationship with its upstreams: it discovers what is available from a remote
+manifest (JSON, fetched via URL), records the user’s selections in the consumer configuration, and
+performs the first sync. Bootstrap manifests are comprehensive — they describe a wide range of project
+types and configurations in a single document. Users opt in to specific features via flags passed at bootstrap time. The flag system enables a
 single manifest to serve many project shapes (Python backend, TypeScript frontend, Rust library, monorepo,
 etc.) without requiring separate manifests per project type.
 
@@ -40,8 +43,12 @@ per-upstream to control synchronization frequency and prevent excessive polling.
 ### Check
 
 Detect drift between the project’s current configuration state and what its upstreams declare it should be.
-Reports divergence without modifying anything. Designed for use in CI and pre-commit hooks to gate on
-configuration compliance.
+Check is an ensure-style assessment: expected state is recomputed from configuration and upstream
+declarations on every run and compared live against the project — nothing tracks what was previously
+applied. Beyond divergence, check surfaces divestment early: managed content the current resolution no
+longer produces, and upstream-deprecated assets, are reported as “will be divested” warnings before any
+removal happens. Reports without modifying anything. Designed for use in CI and pre-commit hooks to gate
+on configuration compliance.
 
 ### Validate
 

@@ -85,9 +85,22 @@ already matches is neither rewritten nor reported. A locally modified file is ov
 annotated in the output.
 
 ### check
-Resolve → select → filter → plan → report drift. Exits 0 silently when in sync. Exits 1 and
-prints divergent paths to stderr when drift exists. Does NOT validate — that is a separate
-concern with its own subcommand.
+Resolve → select → filter → plan → assess (ensure semantics). Check recomputes the expected
+state from the consumer configuration plus upstream declarations on every run — there is no
+stored record of what was previously applied (assets are often patched into consumer-owned
+files, so applied-state tracking is not reliably possible and nothing depends on it). The
+assessment classifies:
+
+- **satisfied** — expected content present, assertions hold.
+- **unapplied** — expected but missing or divergent; sync will apply it.
+- **orphaned** — combobulate-managed content (identified by in-file markers) that the
+  current resolution no longer produces; reported as a divestment candidate with an early
+  warning ("will be divested") before divest removes anything.
+- **deprecated** — still expected, but the upstream has scheduled removal; warned ahead of
+  time, before it becomes orphaned.
+
+Exits 0 silently when everything is satisfied. Exits 1 and prints the assessment to stderr
+otherwise. Does NOT validate — that is a separate concern with its own subcommand.
 
 ### validate
 Resolve → validate all assets. Reports every failure found. Exits 0 silently on success. Exits 1
@@ -95,8 +108,10 @@ with diagnostics on failure. Does not touch the target directory.
 
 ### bootstrap
 Fetch manifest from URL → parse → resolve flags against manifest entries → evaluate
-dependencies and conflicts → produce an initial configuration. Rejects conflicting feature
-combinations with clear diagnostics rather than silently dropping conflicts.
+dependencies and conflicts → produce the initial combobulate configuration. Bootstrap
+initializes the combobulate layer for an existing project — it does not scaffold project code
+or structure. Rejects conflicting feature combinations with clear diagnostics rather than
+silently dropping conflicts.
 
 ### divest
 Identify adopted configuration → evaluate what depends on it → report implications → remove
