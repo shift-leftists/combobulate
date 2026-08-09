@@ -108,8 +108,8 @@ conflicts are resolved by their removal, and what state the project should retur
 - **Plan/apply separation** — Planning is read-only and produces a complete description of what
   would change. Sync, check, and dry-run all consume the same plan object — they differ only in
   what they do with it.
-- **No secrets in state** — Credentials are sourced from the environment at the moment they are
-  needed, never persisted in configuration or plan objects.
+- **No secrets in state** — Twelve-Factor config: credentials are sourced from the environment at the
+  moment they are needed, never persisted in configuration or plan objects.
 
 ## What It Is Not
 

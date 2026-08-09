@@ -95,20 +95,23 @@ the authoring model though absent from the external catalog.
 | rustfmt (default config) | Rust formatting mechanics | Any non-default rustfmt.toml keys stay written out |
 | Clippy (default lint set) | Rust idiom enforcement | Allowed/denied lint deltas stay written out |
 
-### Reduction Rounds Queue
+### Reduction Status
 
-Working queue for shrinking owned steering to anchor + delta. Tier per
-`semantic-anchors/using-semantic-anchors.md`; deterministic content stays written out.
+Anchor-based reduction applies only to files we own — **managed files (those with `sha:`
+frontmatter) are upstream-owned and are never reduced locally**; editing them creates
+drift. For managed files the levers are upstream: reduce there, or request a `light`
+Variant and select it in the consumer config.
 
-| Round | File(s) | Approx. lines today | Target |
-| --- | --- | --- | --- |
-| 1 | `git-commit-standards.md`, `semantic-versioning-standards.md` | ~550 | Tier 1: name the anchor, keep only house deltas |
-| 2 | `workflows/logging-standards.md` + `code-quality/logging-standards.md` | ~920 | **Near-duplicates — merge to one file**, anchor to Twelve-Factor logs; keep the sensitive-field reference (deterministic) |
-| 3 | `testing-best-practices.md`, `security-best-practices.md` | ~500 | Tier 2: Testing Pyramid / OWASP Top 10 + Rust and house deltas |
-| 4 | `code-review-standards.md`, `error-handling-standards.md` | ~880 | Tier 2: smells/SOLID anchors; Rust error-handling delta (`thiserror`/`Result` conventions) written out |
-| 5 | `rust-formatting.md` | ~1,520 | Tier 2: Rust API Guidelines + rustfmt + Clippy; expect the largest reduction |
-| 6 | `environment-config.md` | ~280 | Tier 2: Twelve-Factor config + house naming |
-| — | `persistent-planning.md`, `tasks-md-structure.md` | ~340 | Tier 3: house conventions, stay written out (candidates for Project Contract entries instead) |
+| File(s) | Status |
+| --- | --- |
+| `practices/testing/testing-best-practices.md` (unmanaged) | **Reduced** to Testing Pyramid / Red-Green TDD / Property-Based Testing / Meszaros doubles + Rust deltas and deterministic tables (298 → ~105 lines) |
+| `project.md`, `usage.md` (unmanaged) | Already anchor-conformant; house contracts + deterministic tables, nothing left to name away |
+| `use-cases/*.md`, `drafts/*.md` (unmanaged) | Tier 3 design content — the content IS the signal; not reduction targets |
+| `git-commit-standards.md`, `semantic-versioning-standards.md` (managed) | Tier 1 candidates (Conventional Commits / SemVer) — reduce upstream or via `light` Variants |
+| `workflows/logging-standards.md` + `code-quality/logging-standards.md` (managed) | Near-duplicates (~920 lines) — flag to the upstream for merge; anchor: Twelve-Factor logs |
+| `security-best-practices.md`, `code-review-standards.md`, `error-handling-standards.md`, `environment-config.md` (managed) | Tier 2 candidates (OWASP Top 10; smells/SOLID; Twelve-Factor config) — upstream/Variant path |
+| `rust-formatting.md` (managed, ~1,520 lines) | Largest candidate (Rust API Guidelines + rustfmt + Clippy) — upstream/Variant path |
+| `persistent-planning.md`, `tasks-md-structure.md` (managed) | Tier 3 house conventions; stay written out |
 
 ## Project Contracts
 
