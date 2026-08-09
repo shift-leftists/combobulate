@@ -21,7 +21,7 @@ currently sparse. Numbers are append-only: never renumber, never reuse a retired
 | --- | --- | --- |
 | BOB0xx | CLI / usage | BOB001 unknown subcommand (exit 2) |
 | BOB1xx | Consumer configuration | BOB101 invalid config, BOB102 grant exceeds catalog ceiling, BOB103 missing required catalog opt-in, BOB110 upstream requests more than granted |
-| BOB2xx | Resolution / selection / transport | BOB201 upstream unreachable, BOB202 tag rule conflict, BOB203 unknown tag selected, BOB210 clone limit exceeded |
+| BOB2xx | Resolution / selection / transport / planning | BOB201 upstream unreachable, BOB202 tag rule conflict, BOB203 unknown tag selected, BOB210 clone limit exceeded, BOB230 redaction no longer applies (anchor not found), BOB231 redaction anchor ambiguous, BOB240 requested variant unavailable (strict fallback) |
 | BOB3xx | Assertions & file state | BOB302 asserted key missing, BOB304 value mismatch, BOB306 missing list element, BOB308 list identity unresolvable, BOB311 required file absent, BOB312 forbidden file present |
 | BOB4xx | Permissions | BOB401 permission policy drift, BOB421 permission block violated, BOB430 permission test failed (patch aborted) |
 | BOB5xx | Advisories / gate / staleness | BOB501 staleness floor exceeded, BOB503 blocking advisory active, BOB510 advisory freshness unknown (fail-mode dependent) |

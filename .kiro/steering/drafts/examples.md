@@ -16,6 +16,8 @@ One coherent scenario exercising every use case. Fictional org **acme** with:
 | Consumer configuration (single root) | §5 |
 | Multi-root workspace + catalog + policy | §6 |
 | Steering composable metadata + override cascade | §2.1, §5 |
+| Redactions (anchored consumer deviations on text assets) | §5 |
+| Variants (light/normal/full + harness-focused, context management) | §2.1, §5 |
 | Hook definition transformation (YAML → canonical JSON) | §2.2 |
 | Agent definition distribution (neutral/native/hybrid, format generations) | §2.3 |
 | Config assertion | §2.4 |
@@ -138,6 +140,22 @@ tags = ["python", "linting", "style"]
 destination_template = "steering/python-style"   # Harness adapter adds prefix + extension
 application = "overwrite"
 requires_language = "python"       # Only for consumers declaring [project.languages.python]
+
+# Variants: same logical asset at different context costs (ladder: light < normal < full)
+[variants]
+default = "normal"
+
+[variants.normal]
+source = "python-style.yaml"
+
+[variants.light]
+source = "python-style.light.yaml"
+description = "Anchor + delta only; examples omitted"
+
+[variants.kiro-lean]
+source = "python-style.kiro-lean.yaml"
+harnesses = ["kiro-*"]
+description = "Kiro-focused condensation; assumes spec contracts are loaded"
 ```
 
 `assets/steering/kiro/spec-workflow.md.meta.toml` — native asset, exact destination, and a
@@ -477,6 +495,10 @@ name = "org-platform"
 source = "git+https://github.com/acme/platform-config.git"
 ref = "v2.1.0"
 select = ["python", "linting", "review", "workflow", "all-languages"]
+variant = "light"               # Context management: condensed variants by default...
+
+[upstreams.overrides.tags."security"]
+variant = "full"                # ...but security steering stays complete
 
 [upstreams.grants]
 linting = "enforce"
@@ -506,6 +528,17 @@ applications = [
 [[upstreams.overrides.dirs]]
 path = "vendored/"
 exclude = true                  # No upstream steering applies under vendored/
+
+# Redaction: deviate from distributed text content without forking the source.
+# Anchors to the resolved upstream content exactly once; if the upstream changes
+# this text, plan hard-stops (BOB230) until a human re-anchors or removes it.
+[[upstreams.overrides.files]]
+asset = "steering/kiro/spec-workflow.md"
+
+[[upstreams.overrides.files.redactions]]
+match = "This document ships `inclusion: manual`, so it loads only when you reference it."
+replace = "This copy ships `inclusion: always` for this repository."
+reason = "Spec workflow steering is auto-loaded repo-wide here"
 
 # ─── security-team ───────────────────────────────────────────
 [[upstreams]]

@@ -263,6 +263,63 @@ source stays (serving other harnesses); Kiro consumers get the hand-crafted vers
 | Clear blast radius in code review         | `shared/` is a rare escape hatch           |
 | Selective checkout possible               | Assertions don't fit the pattern (no harness concept) |
 
+## Variants
+
+An asset may ship in multiple **variants** — alternative renderings of the same logical
+asset at different context costs, or focused for a specific harness. Variants exist so
+consumers can manage context budgets deliberately: a harness loads applied steering and
+agent content into model context, and a consumer with a tight budget accepts reduced
+capability (a `light` steering file, a condensed agent) as an explicit trade.
+
+Variants are declared in sidecar metadata, not by directory position — they change which
+content is selected, never how it is processed:
+
+```toml
+# python-style.yaml.meta.toml
+tags = ["python", "linting", "style"]
+destination_template = "steering/python-style"
+application = "overwrite"
+
+[variants]
+default = "normal"
+
+[variants.normal]
+source = "python-style.yaml"              # The asset file itself
+
+[variants.full]
+source = "python-style.full.yaml"
+description = "Adds worked examples and rationale"
+
+[variants.light]
+source = "python-style.light.yaml"
+description = "Anchor + delta only; examples omitted"
+
+[variants.kiro-lean]
+source = "python-style.kiro-lean.yaml"
+harnesses = ["kiro-*"]
+description = "Kiro-focused condensation; assumes the Kiro spec contracts are loaded"
+```
+
+Rules:
+
+1. **The ladder variants are `light < normal < full`** — same intent, decreasing
+   capability with decreasing context cost. Variants are hand-authored, never generated:
+   transforms stay pure and mechanical, so a condensed variant is an authoring act
+   (typically anchor + delta per the semantic-anchors approach), not a summarization.
+2. **An asset with no `[variants]` table has a single implicit `normal` variant.**
+   Variance is opt-in per asset; most assets never need it.
+3. **Named non-ladder variants** (e.g. `kiro-lean`) are harness-focused renderings. They
+   may restrict eligibility with `harnesses = [...]` globs and are only ever selected
+   explicitly by the consumer — fallback never lands on them.
+4. **Fallback walks the ladder toward `normal`.** A consumer requesting `light` from an
+   asset that ships only `normal` gets `normal` under the default
+   `variant_fallback = "nearest"`, or the asset is skipped with a BOB240 advisory under
+   `"strict"`.
+5. **One variant per asset per root.** The selected variant is resolved during Selection;
+   the Ensure Assessment's expected state is the selected variant's content, and the
+   Managed Marker records which variant was applied. Switching variants is ordinary
+   unapplied drift — sync applies the newly selected variant.
+
 ## Security Considerations for Upstream Authors
 
 The layout has security-relevant consequences (full model in the Security Model draft):

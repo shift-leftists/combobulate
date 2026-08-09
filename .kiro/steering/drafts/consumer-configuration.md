@@ -175,6 +175,12 @@ permissions = "enforce"   # THIS upstream can enforce external permission polici
 # Conflict handling
 on_conflict = "stop"          # "stop" | "skip" | "prefer-upstream" | "prefer-local"
 
+# Variant preference (context management; see Upstream Asset Layout: Variants)
+variant = "normal"            # Ladder: light < normal < full; per-upstream and
+                              # per-asset overrides refine this
+variant_fallback = "nearest"  # "nearest" walks the ladder toward normal;
+                              # "strict" skips the asset with a BOB240 advisory
+
 # First-time asset acceptance (new assets from upstream matching selected tags)
 auto_accept_new_assets = false  # Require confirmation for new files
 
@@ -291,8 +297,76 @@ destination_prefix = ".kiro/steering/backend/"
 | `destination_prefix` | any | Re-root the harness adapter's computed path |
 | `exclude` | any | Suppress application (equivalent to an `[ignore]` asset entry) |
 | `applications` | steering (file entries only) | Split one source into N applications |
+| `redactions` | text-content assets (file entries only) | Remove or replace anchored spans of upstream content (see below) |
+| `variant` | any asset declaring variants | Select a Variant (ladder or named) for this scope, refining the `[sync]`/upstream default |
 
 Grant levels are NOT overridable here — trust never moves through the override cascade.
+
+### Variant selection
+
+Variant preference resolves through the same cascade as everything else: file entry >
+directory entry > tag expression > per-upstream `variant` > `[sync].variant` > the asset's
+declared default. The ladder (`light < normal < full`) trades capability for context cost;
+named harness-focused variants (e.g. `kiro-lean`) are selected explicitly and never landed
+on by fallback. This is the context-management knob: a root running a context-constrained
+harness can take `light` across the board and pay full context cost only for the tags
+where it matters:
+
+```toml
+[[upstreams]]
+catalog = "org-platform"
+select = ["python", "security", "workflow"]
+variant = "light"                          # Default for this upstream
+
+[upstreams.overrides.tags."security"]
+variant = "full"                           # Security steering stays complete
+```
+
+### Redactions
+
+A redaction is a committed, consumer-recorded content deviation on a distributed
+text-content asset: a span of the resolved upstream content is removed or replaced in the
+applied copy, without forking the source.
+
+```toml
+[[upstreams.overrides.files]]
+asset = "steering/kiro/semantic-contracts-for-kiro.md"
+
+[[upstreams.overrides.files.redactions]]
+match = "This document ships `inclusion: manual`, so it loads only when you reference it."
+replace = "This copy ships `inclusion: always` for this repository."
+reason = "Contracts are auto-loaded repo-wide here"
+
+[[upstreams.overrides.files.redactions]]
+match = "## Attribution"
+through_end = true                 # Redact from the match to end of content
+reason = "Attribution tracked in NOTICE, not in each steering file"
+```
+
+Rules:
+
+1. **Anchored to the source, exactly once.** `match` is exact text evaluated against the
+   resolved upstream artifact at plan time. Zero matches OR more than one match is a hard
+   stop (BOB230 / BOB231) — **a redaction that no longer applies fails loudly**, it never
+   silently degrades. Upstream changed the text? A human re-anchors or removes the
+   redaction — including the happy case where upstream adopted the change and the
+   redaction is now obsolete.
+2. **Omit `replace` to delete the span.** `through_end = true` extends the span from the
+   match to the end of the content.
+3. **Expected state includes redactions.** The Ensure Assessment compares the applied file
+   against `transform(source) + redactions` — a redacted file is *satisfied*, reported
+   with a visible redaction annotation, never as drift. Like a Pin, a redaction records a
+   decision; unlike an `[ignore]` entry, it never hides anything.
+4. **Text-content assets only.** Structured assets (TOML/JSON/YAML outputs) express
+   deviations through assertions and Pins; redactions exist for verbatim text (steering,
+   markdown, plain-text) where there is no key to pin.
+5. **Executable assets re-confirm.** A redaction touching an Executable Asset Class
+   artifact changes what executes: the post-redaction artifact re-runs security lints and
+   re-triggers confirmation, same as any content change.
+6. **Consumer sovereignty, full visibility.** Redactions are allowed at any grant level —
+   the consumer always has the final word — but they are committed, listed by
+   `combobulate config show`, and visible to `check`, so an `enforce` upstream's
+   maintainers can see exactly where consumers deviate.
 
 ### Splitting with `applications`
 
@@ -492,7 +566,7 @@ nothing from the root. What changed from a bare registry:
    requires a root-config PR — one reviewed file, bounded blast radius.
 
    **Ceiling raises take effect for defaulted members.** A member that omits explicit
-   grants follows the ceiling — that is the adoption feature, and it makes the root catalog
+   grants follows the ceiling — that is the adoption mechanism, and it makes the root catalog
    a reviewed, high-sensitivity file (CODEOWNERS it like CI config). A member that wants
    immunity from ceiling movement pins explicit grants; `combobulate config show` displays
    every effective grant with its provenance (member-pinned vs. ceiling-defaulted) so the
@@ -651,7 +725,8 @@ Not supported, not detected. Acceptable because:
 - Sync is developer-initiated, not background.
 - Check/validate are read-only.
 
-If a background sync daemon is added later, a lockfile at `.combobulate/.lock` will gate it.
+If a background sync daemon is added later, a process lock (advisory file lock at
+`.combobulate/.lock`) will gate it.
 
 ### Schema Migration
 

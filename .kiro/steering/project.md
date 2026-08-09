@@ -24,12 +24,12 @@ project itself — the project already exists, with whatever code and structure 
 establishes the project’s relationship with its upstreams: it discovers what is available from a remote
 manifest (JSON, fetched via URL), records the user’s selections in the consumer configuration, and
 performs the first sync. Bootstrap manifests are comprehensive — they describe a wide range of project
-types and configurations in a single document. Users opt in to specific features via flags passed at bootstrap time. The flag system enables a
-single manifest to serve many project shapes (Python backend, TypeScript frontend, Rust library, monorepo,
-etc.) without requiring separate manifests per project type.
+types and configurations in a single document. Users opt in to specific capabilities by selecting tags at
+bootstrap time. The tag system enables a single manifest to serve many project shapes (Python backend,
+TypeScript frontend, Rust library, monorepo, etc.) without requiring separate manifests per project type.
 
-Flag-driven bootstrap includes full dependency and conflict resolution: enabling one feature may require
-others, and enabling conflicting features is rejected with a clear explanation. This is analogous to
+Tag-driven bootstrap includes full dependency and conflict resolution via tag rules: selecting one tag may
+require others, and conflicting selections are rejected with a clear explanation. This is analogous to
 package manager dependency resolution, but applied to development configuration concepts rather than
 software packages.
 
@@ -53,7 +53,7 @@ on configuration compliance.
 ### Validate
 
 Verify that the project’s configuration is internally consistent — no conflicting requirements, no
-malformed assets, no broken constraints between adopted features.
+malformed assets, no broken constraints between adopted configurations.
 
 ### Divest
 
@@ -74,12 +74,12 @@ conflicts are resolved by their removal, and what state the project should retur
 - **Trust Levels** — Graduated permissions (read, suggest, enforce) controlling what an upstream can
   distribute or require of a consuming project.
 - **Constraints, Requirements, and Conflicts** — Full resolution semantics between configuration
-  concepts. Adopting a feature may require others; features may conflict; the system resolves or rejects
+  concepts. Selecting a tag may require others; tags may conflict; the system resolves or rejects
   with clear diagnostics.
 - **Cooldowns** — Per-upstream rate limiting for synchronization to avoid excessive polling of remote
   sources.
-- **Flag-Driven Bootstrap** — Comprehensive manifests that serve many project types through opt-in flags
-  with dependency/conflict resolution, rather than requiring one manifest per project shape.
+- **Tag-Driven Bootstrap** — Comprehensive manifests that serve many project types through opt-in tag
+  selection with dependency/conflict resolution, rather than requiring one manifest per project shape.
 - **Assets** — Any distributable configuration artifact: steering files, hook definitions, skills, MCP
   server configurations, or agent configurations.
 - **Drift** — Divergence between a project’s current configuration and the expected state defined by its

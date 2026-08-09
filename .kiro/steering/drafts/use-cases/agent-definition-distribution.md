@@ -94,19 +94,19 @@ shipped with the binary:
 [[harness_formats.kiro-ide.generations]]
 generation = 3
 version_range = ">=1.0.0"
-features = ["categories", "inline_permissions", "mcp_servers", "front_matter_v2"]
+capabilities = ["categories", "inline_permissions", "mcp_servers", "front_matter_v2"]
 
 [harness_formats.kiro-cli]
 [[harness_formats.kiro-cli.generations]]
 generation = 2
 version_range = ">=2.0.0, <3.0.0"
-features = ["agent_types", "json_agents", "basic_tools", "front_matter_v1"]
-# Note: "agent_types" and "json_agents" are v2-only — removed in v3
+capabilities = ["agent_types", "json_agents", "basic_tools", "front_matter_v1"]
+# Note: "agent_types" and "json_agents" are v2-only capabilities — removed in v3
 
 [[harness_formats.kiro-cli.generations]]
 generation = 3
 version_range = ">=3.0.0"
-features = ["categories", "inline_permissions", "mcp_servers", "front_matter_v2"]
+capabilities = ["categories", "inline_permissions", "mcp_servers", "front_matter_v2"]
 ```
 
 **How it works**:
@@ -123,11 +123,11 @@ Kiro IDE and Kiro CLI both read from `.kiro/agents/`. When both are declared:
 
 - If both resolve to generation 3 → one file written, both variants satisfied.
 - If they resolve to different generations (IDE=gen3, CLI=gen2) → conflict:
-  - If the agent uses only gen-2-compatible features → write gen 2 format (lowest common
-    denominator). Both variants can read it.
-  - If the agent requires gen-3-only features (inline permissions, MCP embedding) → hard
-    stop: "Agent 'security-auditor' requires gen 3 features (inline_permissions) but
-    kiro-cli 2.8.0 is gen 2. Either upgrade kiro-cli to v3+ or exclude this agent from
+  - If the agent uses only gen-2-compatible capabilities → write gen 2 format (lowest
+    common denominator). Both variants can read it.
+  - If the agent requires gen-3-only capabilities (inline permissions, MCP embedding) →
+    hard stop: "Agent 'security-auditor' requires gen 3 capabilities (inline_permissions)
+    but kiro-cli 2.8.0 is gen 2. Either upgrade kiro-cli to v3+ or exclude this agent from
     kiro-cli."
 
 **Why semver in consumer config, generation internally**:
@@ -483,7 +483,7 @@ and the AGENTS.md section `security-boundaries` are manifestations of the same l
 
 ## Transformation Challenges
 
-### 1. Lossy Transforms (features that don't exist in target)
+### 1. Lossy Transforms (capabilities that don't exist in the target)
 
 - **Kiro → Copilot**: Kiro has tool access categories and inline permissions. Copilot has
   neither. The transform drops this information and emits advisory comments.
@@ -698,6 +698,13 @@ accidentally replacing a human-authored agent with an upstream's version.
     `harness_versions` constraints. Consumers declare their harness version in
     `.combobulate.toml`. Incompatible assets are skipped; enforced assets that can't be
     satisfied produce a hard stop with upgrade guidance.
+
+14. **Agents support Variants like any asset** — an agent may ship `light`/`normal`/`full`
+    renderings (condensed instructions, fewer examples) and harness-focused named variants,
+    declared in sidecar metadata per the Upstream Asset Layout draft. Variant selection is
+    orthogonal to Format Generation: the variant picks the content, the generation picks
+    the output format. Context-constrained consumers trade agent capability for context
+    budget explicitly.
 
 ## Open Questions
 

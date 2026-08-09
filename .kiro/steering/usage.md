@@ -107,11 +107,11 @@ Resolve → validate all assets. Reports every failure found. Exits 0 silently o
 with diagnostics on failure. Does not touch the target directory.
 
 ### bootstrap
-Fetch manifest from URL → parse → resolve flags against manifest entries → evaluate
-dependencies and conflicts → produce the initial combobulate configuration. Bootstrap
-initializes the combobulate layer for an existing project — it does not scaffold project code
-or structure. Rejects conflicting feature combinations with clear diagnostics rather than
-silently dropping conflicts.
+Fetch manifest from URL → parse → resolve tag selections against the upstream's
+declarations → evaluate tag rules (requirements, conflicts) → produce the initial
+combobulate configuration. Bootstrap initializes the combobulate layer for an existing
+project — it does not scaffold project code or structure. Rejects conflicting tag
+selections with clear diagnostics rather than silently dropping conflicts.
 
 ### divest
 Identify adopted configuration → evaluate what depends on it → report implications → remove
