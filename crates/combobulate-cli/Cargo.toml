@@ -1,0 +1,19 @@
+[package]
+name = "combobulate"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "combobulate"
+path = "src/main.rs"
+
+[dependencies]
+combobulate-core = { path = "../combobulate-core" }
+combobulate-permissions = { path = "../combobulate-permissions" }
+combobulate-transport = { path = "../combobulate-transport" }
+combobulate-bootstrap = { path = "../combobulate-bootstrap" }
+anyhow = { workspace = true }
+clap = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }

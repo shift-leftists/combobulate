@@ -1,0 +1,13 @@
+- id: combobulate-check
+  name: Combobulate configuration check
+  entry: combobulate check
+  language: system
+  types: [file]
+  pass_filenames: false
+
+- id: combobulate-validate
+  name: Combobulate manifest validation
+  entry: combobulate-validate
+  language: python
+  types: [file]
+  pass_filenames: true

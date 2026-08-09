@@ -1,0 +1,11 @@
+[package]
+name = "combobulate-transport"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+combobulate-core = { path = "../combobulate-core" }
+combobulate-permissions = { path = "../combobulate-permissions" }
+serde = { workspace = true }
+url = { workspace = true }
