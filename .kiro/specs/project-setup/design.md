@@ -137,7 +137,7 @@ serde_json = "1.0"
 tokio = { version = "1.43", features = ["full"] }
 tracing = "0.1"
 thiserror = "2.0"
-url = "2.5"
+url = { version = "2.5", features = ["serde"] }
 ```
 
 **Design decisions:**

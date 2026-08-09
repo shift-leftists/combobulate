@@ -2,7 +2,7 @@
 
 ## Overview
 
-Scaffold the combobulate multi-crate Rust workspace with six domain crates (cli, core, permissions, transport, bootstrap, python), Python bindings, pre-commit hooks, and IDE configuration. Several crates and root config files already exist on disk. This plan focuses on the delta: adding the new transport crate, reworking the permissions crate to be a pure rule-evaluation engine, updating workspace manifests, and cleaning up stale artifacts.
+Scaffolded the combobulate multi-crate Rust workspace with six domain crates (cli, core, permissions, transport, bootstrap, python), Python bindings, pre-commit hooks, and IDE configuration. All tasks are complete: the transport crate was added, the permissions crate was reworked to a pure rule-evaluation engine, workspace manifests were updated, and stale artifacts were cleaned up. The workspace builds cleanly.
 
 ## Tasks
 
@@ -112,22 +112,9 @@ Scaffold the combobulate multi-crate Rust workspace with six domain crates (cli,
 
 ## Notes
 
-- Tasks marked `[x]` are already complete on disk and require no changes.
-- Tasks marked `[ ]` represent the remaining delta to bring the workspace in line with the reworked design.
-- The permissions crate is now a pure rule-evaluation engine (action, scope, grant, eval). Transport concerns (source, credentials, upstream config) moved to the new `combobulate-transport` crate.
-- The workspace now has 6 member crates — the "no more than 5" constraint has been removed per the updated design.
-- No property-based tests are included because this spec is pure scaffolding with no algorithmic logic — only configuration files and stub type definitions.
-- Checkpoints ensure incremental validation after structural changes.
+This spec is complete. All tasks have been executed and verified:
 
-## Task Dependency Graph
-
-```json
-{
-  "waves": [
-    { "id": 0, "tasks": ["2.1", "4.1", "4.2", "10.1"] },
-    { "id": 1, "tasks": ["4.3", "4.4", "5.1"] },
-    { "id": 2, "tasks": ["5.2", "5.3", "5.4", "5.5"] },
-    { "id": 3, "tasks": ["6.1"] }
-  ]
-}
-```
+- The workspace compiles cleanly (`cargo build --workspace`, `cargo clippy --workspace`, `cargo fmt --check` all pass).
+- The permissions crate is a pure rule-evaluation engine (action, scope, grant, eval). Transport concerns (source, credentials, upstream config) live in `combobulate-transport`.
+- The workspace contains 6 member crates as documented in the design.
+- No property-based tests were included — this spec is pure scaffolding with no algorithmic logic.

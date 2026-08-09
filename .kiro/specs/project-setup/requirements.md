@@ -22,7 +22,7 @@ Combobulate is a development tool focused on governance and configuration manage
 - **PermissionAction**: The type of operation an upstream is allowed to perform — read, suggest, enforce, supply, or override.
 - **PermissionGrant**: A concrete permission entry tying an action to a scope, optionally with conditions.
 - **PermissionScope**: The target of a permission — a category (formatting, linting, dependencies, security), a path pattern, or a specific key.
-- **Permissions_Crate**: The `combobulate-permissions` crate — upstream permission evaluation, permission grant resolution, and credential handling.
+- **Permissions_Crate**: The `combobulate-permissions` crate — permission rule evaluation, grant resolution, and deny semantics.
 - **Pre_Commit_Config**: The `.pre-commit-config.yaml` file — the project's own pre-commit/prek configuration declaring which hook repositories to use.
 - **Pre_Commit_Hooks**: The `.pre-commit-hooks.yaml` file — the hook definitions file that declares hooks this repository provides to consuming projects via pre-commit or prek.
 - **Python_Crate**: The `combobulate-python` crate — PyO3/maturin-based Python bindings exposing core functionality to Python consumers and pre-commit hooks.
@@ -31,6 +31,7 @@ Combobulate is a development tool focused on governance and configuration manage
 - **Rustfmt_Config**: The `rustfmt.toml` file at the repository root — defines Rust code formatting rules for the workspace.
 - **Toolchain_Config**: The `rust-toolchain.toml` file at the repository root — pins the Rust toolchain version for the workspace.
 - **Target_Platform**: A combination of CPU architecture, operating system, and libc variant that combobulate SHALL compile for. Supported architectures: x86_64, i686, aarch64, armv7l, s390x, ppc64le. Supported operating systems: Linux (manylinux glibc, musllinux musl), Windows, macOS. Not all combinations apply — see Requirement 15 for the specific matrix.
+- **Transport_Crate**: The `combobulate-transport` crate — upstream source types, credential handling, and upstream configuration that associates sources with permission grants.
 - **Upstream**: A remote (private or public) or local source of configuration assets. An upstream has no inherent authority — it is granted specific permissions by the consumer.
 - **UpstreamConfig**: The configuration for a single upstream source, including its location and the set of permissions granted to it.
 - **ty**: The Python type checker (astral-sh/ty) enforced on all Python source files in the workspace.
@@ -49,7 +50,7 @@ Combobulate is a development tool focused on governance and configuration manage
 
 #### Acceptance Criteria
 
-1. THE Workspace_Cargo SHALL define a `[workspace]` section whose `members` list includes exactly five crates: `crates/combobulate-cli`, `crates/combobulate-core`, `crates/combobulate-permissions`, `crates/combobulate-bootstrap`, and `crates/combobulate-python`.
+1. THE Workspace_Cargo SHALL define a `[workspace]` section whose `members` list includes exactly six crates: `crates/combobulate-cli`, `crates/combobulate-core`, `crates/combobulate-permissions`, `crates/combobulate-transport`, `crates/combobulate-bootstrap`, and `crates/combobulate-python`.
 2. THE Workspace_Cargo SHALL declare shared external dependencies in `[workspace.dependencies]` with exact version specifications.
 3. THE Workspace SHALL include a Cargo_Lock tracked in version control.
 4. THE Rustfmt_Config SHALL specify `edition = "2021"` with no `max_width` override.
@@ -64,7 +65,7 @@ Combobulate is a development tool focused on governance and configuration manage
 
 1. THE CLI_Crate SHALL contain a binary entry point (`main.rs`) using clap for argument parsing.
 2. THE CLI_Crate SHALL define four subcommands: `sync`, `check`, `validate`, and `bootstrap`.
-3. THE CLI_Crate SHALL declare dependencies on Core_Crate, Permissions_Crate, and Bootstrap_Crate.
+3. THE CLI_Crate SHALL declare dependencies on Core_Crate, Permissions_Crate, Transport_Crate, and Bootstrap_Crate.
 4. THE CLI_Crate SHALL own terminal output formatting, progress indicators, and error display.
 5. THE CLI_Crate SHALL NOT contain resolution logic, drift detection, permission evaluation, or manifest parsing.
 6. WHEN the CLI binary is executed without arguments, THE CLI_Crate SHALL display a usage message listing available subcommands.
@@ -87,18 +88,29 @@ Combobulate is a development tool focused on governance and configuration manage
 
 ### Requirement 4: Permissions Crate
 
-**User Story:** As a developer, I want upstream permission evaluation in its own crate, so that permission grants, scope resolution, and credential handling can evolve independently from sync logic.
+**User Story:** As a developer, I want permission rule evaluation in its own crate, so that the Grant Ladder, scope matching, and deny semantics can evolve independently from transport and sync logic.
 
 #### Acceptance Criteria
 
-1. THE Permissions_Crate SHALL define an upstream source type supporting git+https and local path sources.
-2. THE Permissions_Crate SHALL define a permission action model with at least five graduated actions: read, suggest, enforce, supply, and override.
-3. THE Permissions_Crate SHALL define a permission scope type that can target categories, path patterns, or individual keys.
-4. THE Permissions_Crate SHALL define a permission grant type that associates an action with a scope.
-5. THE Permissions_Crate SHALL define an upstream configuration type that combines a source with a set of permission grants and optional deny rules.
-6. THE Permissions_Crate SHALL define credential handling types that source credentials from the environment without storing secrets in configuration files.
-7. THE Permissions_Crate SHALL depend only on Core_Crate for workspace-internal dependencies.
-8. THE Permissions_Crate SHALL NOT contain resolution logic, sync planning, or bootstrap manifest parsing.
+1. THE Permissions_Crate SHALL define a permission action model with at least five graduated actions: read, suggest, enforce, supply, and override.
+2. THE Permissions_Crate SHALL define a permission scope type that can target categories, path patterns, or individual keys.
+3. THE Permissions_Crate SHALL define a permission grant type that associates an action with a scope, with an optional deny flag.
+4. THE Permissions_Crate SHALL define an evaluator function that accepts a set of grants, a requested action, and a scope, and returns whether the action is permitted.
+5. THE Permissions_Crate SHALL enforce that explicit deny rules take precedence over allow rules at every level.
+6. THE Permissions_Crate SHALL depend only on Core_Crate for workspace-internal dependencies.
+7. THE Permissions_Crate SHALL NOT contain upstream source types, credential handling, resolution logic, sync planning, or bootstrap manifest parsing.
+
+### Requirement 4a: Transport Crate
+
+**User Story:** As a developer, I want upstream source, credential, and configuration types in their own crate, so that transport concerns (where upstreams live, how to authenticate) are separated from permission evaluation and sync logic.
+
+#### Acceptance Criteria
+
+1. THE Transport_Crate SHALL define an upstream source type supporting git+https and local path variants.
+2. THE Transport_Crate SHALL define credential handling types that source credentials from the environment without storing secrets in configuration files.
+3. THE Transport_Crate SHALL define an upstream configuration type that combines a source with a set of permission grants and optional credentials.
+4. THE Transport_Crate SHALL depend on Core_Crate and Permissions_Crate for workspace-internal dependencies.
+5. THE Transport_Crate SHALL NOT contain permission evaluation logic, resolution logic, sync planning, or bootstrap manifest parsing.
 
 ### Requirement 5: Bootstrap Crate
 
@@ -149,7 +161,7 @@ Combobulate is a development tool focused on governance and configuration manage
 
 #### Acceptance Criteria
 
-1. THE Workspace SHALL contain no more than five domain crates: CLI_Crate, Core_Crate, Permissions_Crate, Bootstrap_Crate, and Python_Crate.
+1. THE Workspace SHALL contain no more than six domain crates: CLI_Crate, Core_Crate, Permissions_Crate, Transport_Crate, Bootstrap_Crate, and Python_Crate.
 2. IF a new crate is proposed, THEN THE Workspace SHALL add it only when it requires an independent compilation target, introduces three or more external dependencies unused by existing crates, or serves a distinct consumer outside the workspace.
 3. THE Workspace SHALL NOT contain circular dependencies between crates.
 4. THE Core_Crate SHALL re-export shared traits consumed by two or more workspace crates.
@@ -160,11 +172,12 @@ Combobulate is a development tool focused on governance and configuration manage
 9. THE CLI_Crate module name SHALL be `cli` and it SHALL produce a binary named `combobulate`.
 10. THE Core_Crate module name SHALL be `core` and it SHALL produce a library crate.
 11. THE Permissions_Crate module name SHALL be `permissions` and it SHALL produce a library crate.
-12. THE Bootstrap_Crate module name SHALL be `bootstrap` and it SHALL produce a library crate.
-13. THE Python_Crate module name SHALL be `python` and it SHALL produce a cdylib crate.
-14. THE Workspace crates SHALL each reside at `crates/{project}-{module}/` within the repository.
-15. THE CLI_Crate SHALL organize subcommand implementations under a `commands/` module within its `src/` directory.
-16. THE Workspace SHALL NOT define a library crate at the workspace root.
+12. THE Transport_Crate module name SHALL be `transport` and it SHALL produce a library crate.
+13. THE Bootstrap_Crate module name SHALL be `bootstrap` and it SHALL produce a library crate.
+14. THE Python_Crate module name SHALL be `python` and it SHALL produce a cdylib crate.
+15. THE Workspace crates SHALL each reside at `crates/{project}-{module}/` within the repository.
+16. THE CLI_Crate SHALL organize subcommand implementations under a `commands/` module within its `src/` directory.
+17. THE Workspace SHALL NOT define a library crate at the workspace root.
 
 ### Requirement 9: Dependency Management
 
