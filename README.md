@@ -20,6 +20,16 @@ AI-assisted development is changing how teams write code, but it introduces gove
 
 Combobulate treats these as a configuration management problem with a familiar pipeline: resolve what's available, select what you want, plan what would change, and apply (or just report). It brings dependency-resolution semantics to development environment governance — with trust levels, cooldowns, conflict detection, and atomic failure.
 
+## Ecosystem
+
+Combobulate is one piece of a broader system. The tool itself is portable — designed for internal use, public sharing, and developing independent upstream repositories — but the reference ecosystem includes:
+
+**[combobulatory](https://github.com/shift-leftists/combobulatory)** — A public upstream repository hosting common skills, steering files, hooks, and other distributable assets. This is the shared library that consuming projects can draw from: adopt what fits, exclude what doesn't, override targeting as needed. Think of it as the community package registry for development environment configuration.
+
+**[combobulist](https://github.com/shift-leftists/combobulist)** — The maintenance and security layer for combobulatory. Responsible for ingesting new assets, running security scans, validating consistency, and managing the lifecycle of individual distributable units within the upstream. It ensures that what combobulatory serves has been reviewed, is internally consistent, and meets the security bar before any consumer sees it.
+
+These repositories demonstrate the pattern, but they aren't special. Any organization can stand up its own upstream with its own trust policies — combobulate doesn't privilege one source over another. The architecture is designed so that a platform team can fork, extend, or build from scratch without depending on anything hosted here.
+
 ## Installation
 
 Install from source:
