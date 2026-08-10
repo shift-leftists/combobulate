@@ -1,104 +1,243 @@
 ---
-title: Testing Standards
-description: "Guides testing strategy for the combobulate Rust workspace and Python bindings — unit tests, integration tests, property-based testing, and verification approach"
+title: Testing Best Practices
+description: "Guides Kiro to write effective, maintainable tests with clear organization and meaningful assertions"
 category: testing
-tags: [rust, python, testing, proptest, pytest]
+tags: 
 inclusion: always
-applicableTo:
-requiredDependencies:
-filePatterns:
+applicableTo: 
+requiredDependencies: 
+filePatterns: 
+sha: 0ba86f81fcd0e10c44d5aaaad370f388efed069a
 ---
 
 ## Core Principle
 
-**Follow the Testing Pyramid and Red-Green TDD.** Tests verify behavior, not
-implementation. Every public function has at least one test; Property-Based Testing covers
-algorithmic logic; integration tests verify crate boundaries. For bug fixes, the failing
-reproduction test comes first. Deltas and deterministic house choices below — everything
-else is the canonical method.
+**Kiro writes focused, readable tests that verify core functionality without over-testing edge cases.**
 
-## Rust
+## How Kiro Will Write Tests
 
-### Layout and naming
+### Test Organization
 
-Standard Cargo test layout (colocated `#[cfg(test)] mod tests`; per-crate `tests/` for
-public-API integration tests). One delta: cross-crate integration tests live in a
-workspace-level `tests/` directory or dedicated test crate.
+**Clear test structure**: Group related tests and use descriptive names
 
-Test names state scenario and outcome: `{function_or_behavior}_{scenario}_{expected_outcome}`
-(e.g. `permission_grant_deny_overrides_allow_for_same_scope`, never `test_parse` /
-`it_works`).
+```javascript
+// Kiro will write:
+describe('UserService', () => {
+  describe('createUser', () => {
+    it('should create a user with valid data', () => {
+      const userData = { name: 'John', email: 'john@example.com' };
+      const user = userService.createUser(userData);
 
-### Property-Based Testing (proptest)
+      expect(user.id).toBeDefined();
+      expect(user.name).toBe('John');
+      expect(user.email).toBe('john@example.com');
+    });
 
-Use proptest for functions with meaningful input spaces. The house properties to cover:
+    it('should throw error when email is missing', () => {
+      const userData = { name: 'John' };
 
-- **Parsers**: parse → serialize → parse roundtrip is identity; arbitrary input never
-  panics (returns `Err`).
-- **Effective Permission**: for any grant set, deny always wins for the same scope.
-- **Conflict resolution**: deterministic regardless of input order.
-- **Serialization**: serialize → deserialize == original.
+      expect(() => userService.createUser(userData)).toThrow('Email is required');
+    });
+  });
+});
 
-Do NOT property-test: static output generation, clap parsing, `todo!()` stubs, simple
-struct construction.
+// Not:
+it('test1', () => {
+  // unclear what this tests
+});
 
-### Assertions
+it('user creation', () => {
+  // too vague
+});
 
-Assert specific values (`assert_eq!` on unwrapped results), never bare
-`assert!(result.is_ok())`. Verify error variants with
-`assert!(matches!(err, CombobulateError::Resolution(_)))`.
-
-### Test Doubles
-
-Per Meszaros: hand-rolled **Fakes** via trait-based dependency injection — no mocking
-frameworks. Define traits for external dependencies (filesystem, network, credentials);
-production implementations plus in-memory fakes (e.g. `EnvCredentialProvider` /
-`FakeCredentialProvider`).
-
-### Coverage expectations
-
-| Crate                   | Unit Test Coverage | Notes                                                          |
-| ----------------------- | ------------------ | -------------------------------------------------------------- |
-| combobulate-core        | High               | All public functions, error paths, config parsing              |
-| combobulate-permissions | High               | Permission evaluation logic, grant resolution, deny semantics  |
-| combobulate-bootstrap   | High               | Manifest parsing, conflict detection, resolution               |
-| combobulate-cli         | Low                | Only test argument parsing edge cases; dispatch is integration |
-| combobulate-python      | Medium             | Test Python ↔ Rust boundary, type conversions                  |
-
-### Dev-dependencies
-
-```toml
-proptest = "1.4"                                          # property testing
-tempfile = "3.10"                                         # temp directories
-tokio = { workspace = true, features = ["test-util"] }    # async tests
 ```
 
-## Python
+### Test Naming Conventions
 
-Standard pytest conventions (fixtures in `conftest.py`, plain `test_*` functions,
-`assert`). Tests live in the top-level `tests/` directory. Run via `uv run pytest`
-(`--cov=combobulate` for coverage). Focus: the Python ↔ Rust boundary and type
-conversions, not re-testing Rust logic through the bindings.
+**Descriptive test names**: Use clear, action-oriented descriptions
 
-## CI Verification Commands
+```python
+# Kiro will write:
+def test_calculate_total_returns_sum_of_item_prices():
+    items = [{'price': 10}, {'price': 20}]
+    total = calculate_total(items)
+    assert total == 30
 
-These must pass in CI and before any commit:
+def test_calculate_total_ignores_items_without_price():
+    items = [{'price': 10}, {'name': 'item'}]
+    total = calculate_total(items)
+    assert total == 10
+
+# Not:
+def test_total():
+    # unclear what scenario is being tested
+    pass
+
+def test_1():
+    # meaningless name
+    pass
+
+```
+
+### Assertion Best Practices
+
+**Specific assertions**: Use precise assertions that clearly show intent
+
+```javascript
+// Kiro will write:
+test('user has correct properties', () => {
+  const user = createUser({ name: 'Alice', age: 30 });
+
+  expect(user.name).toBe('Alice');
+  expect(user.age).toBe(30);
+  expect(user.id).toBeDefined();
+  expect(user.createdAt).toBeInstanceOf(Date);
+});
+
+// Not:
+test('user works', () => {
+  const user = createUser({ name: 'Alice', age: 30 });
+  expect(user).toBeTruthy(); // too vague
+});
+
+```
+
+### Test Coverage Guidance
+
+**Focus on core functionality**: Test critical paths and common scenarios
+
+```typescript
+// Kiro will write:
+describe('AuthService', () => {
+  // Test core functionality
+  it('should authenticate user with valid credentials', () => {
+    const result = authService.login('user@example.com', 'password123');
+    expect(result.success).toBe(true);
+    expect(result.token).toBeDefined();
+  });
+
+  // Test error cases
+  it('should reject invalid credentials', () => {
+    const result = authService.login('user@example.com', 'wrongpassword');
+    expect(result.success).toBe(false);
+    expect(result.error).toBe('Invalid credentials');
+  });
+
+  // Test edge cases only when critical
+  it('should handle empty password', () => {
+    const result = authService.login('user@example.com', '');
+    expect(result.success).toBe(false);
+  });
+});
+
+// Avoid over-testing:
+// - Don't test every possible input combination
+// - Don't test framework/library functionality
+// - Don't test trivial getters/setters
+
+```
+
+## What This Prevents
+
+- **Unclear test failures** from vague test names and assertions
+
+- **Maintenance burden** from over-testing edge cases
+
+- **False confidence** from tests that don't verify actual behavior
+
+- **Test organization chaos** from poorly structured test suites
+
+## Simple Examples
+
+### Before/After: API Endpoint Test
+
+```javascript
+// Before:
+test('api test', () => {
+  const response = api.get('/users/1');
+  expect(response).toBeTruthy();
+});
+
+// After:
+describe('GET /users/:id', () => {
+  it('should return user data when user exists', async () => {
+    const response = await api.get('/users/1');
+
+    expect(response.status).toBe(200);
+    expect(response.data.id).toBe(1);
+    expect(response.data.name).toBeDefined();
+    expect(response.data.email).toBeDefined();
+  });
+
+  it('should return 404 when user does not exist', async () => {
+    const response = await api.get('/users/99999');
+
+    expect(response.status).toBe(404);
+    expect(response.data.error).toBe('User not found');
+  });
+});
+
+```
+
+### Before/After: Data Processing Test
+
+```python
+# Before:
+def test_process():
+    result = process_data([1, 2, 3])
+    assert result
+
+# After:
+def test_process_data_filters_invalid_entries():
+    input_data = [
+        {'value': 10, 'valid': True},
+        {'value': 20, 'valid': False},
+        {'value': 30, 'valid': True}
+    ]
+
+    result = process_data(input_data)
+
+    assert len(result) == 2
+    assert result[0]['value'] == 10
+    assert result[1]['value'] == 30
+
+def test_process_data_returns_empty_list_when_no_valid_entries():
+    input_data = [
+        {'value': 10, 'valid': False},
+        {'value': 20, 'valid': False}
+    ]
+
+    result = process_data(input_data)
+
+    assert result == []
+
+```
+
+## Customization
+
+This is a starting point focused on the most common testing patterns. You can extend these rules based on your project's specific needs:
+
+- Add framework-specific patterns (Jest, pytest, RSpec)
+
+- Include integration test guidelines
+
+- Add performance test standards
+
+- Include test data management patterns
+
+## Optional: Validation with External Tools
+
+Want to validate test quality and coverage? Add these tools:
+
+### Quick Setup (Optional)
 
 ```bash
-# Rust
-cargo test --workspace
-cargo clippy --workspace -- -D warnings
-cargo fmt --check
+# JavaScript/TypeScript
+npm install --save-dev jest @testing-library/react
 
-# Python (when Python source exists)
-uv run pytest
-uv run ruff check .
-uv run ruff format --check .
-uv run ty check .
+# Python
+pip install pytest pytest-cov
+
 ```
 
-## What We Do NOT Test
-
-Don't over-test: framework internals (clap, serde derives), trivial getters/setters,
-build configuration (validated by `cargo build`), external service behavior (fake at the
-boundary), platform-specific behavior in CI (handled by the cross-compilation matrix).
+**Note**: These tools run and validate tests after Kiro writes them, but aren't required for the steering document to work.

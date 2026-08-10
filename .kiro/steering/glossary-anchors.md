@@ -97,14 +97,16 @@ the authoring model though absent from the external catalog.
 
 ### Reduction Status
 
-Anchor-based reduction applies only to files we own — **managed files (those with `sha:`
-frontmatter) are upstream-owned and are never reduced locally**; editing them creates
-drift. For managed files the levers are upstream: reduce there, or request a `light`
-Variant and select it in the consumer config.
+Anchor-based reduction applies only to files we own — **managed files are upstream-owned
+and are never reduced locally**; editing them creates drift. A `sha:` frontmatter field
+marks a file as managed, but its absence is NOT proof of local ownership (managers
+sometimes omit it) — confirm ownership before reducing anything under `practices/` or
+`code-formatting/`. For managed files the levers are upstream: reduce there, or request a
+`light` Variant and select it in the consumer config.
 
 | File(s) | Status |
 | --- | --- |
-| `practices/testing/testing-best-practices.md` (unmanaged) | **Reduced** to Testing Pyramid / Red-Green TDD / Property-Based Testing / Meszaros doubles + Rust deltas and deterministic tables (298 → ~105 lines) |
+| `practices/testing/testing-best-practices.md` (managed; sha missing) | Managed in practice despite absent `sha:` — reduced once in error, restored verbatim. Upstream/Variant path only |
 | `project.md`, `usage.md` (unmanaged) | Already anchor-conformant; house contracts + deterministic tables, nothing left to name away |
 | `use-cases/*.md`, `drafts/*.md` (unmanaged) | Tier 3 design content — the content IS the signal; not reduction targets |
 | `git-commit-standards.md`, `semantic-versioning-standards.md` (managed) | Tier 1 candidates (Conventional Commits / SemVer) — reduce upstream or via `light` Variants |
