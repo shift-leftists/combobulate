@@ -2,6 +2,9 @@
 
 # Combobulate
 
+> [!WARNING]
+> This is not currently active or viable software. Combobulate is in early development and public for transparency, not for production use. Expect breaking changes, incomplete features, and stub implementations. Contributions and feedback welcome — just know what you're looking at.
+
 Combobulate is a governance and configuration management tool for development environments. It provides bootstrapping and synchronization against official upstreams as well as other public and private repositories under several different trust levels. Adopted configurations can be divested as well as adopted, and full constraints, requirements, and conflicts are supported between concepts.
 
 ## Why This Exists
@@ -24,11 +27,11 @@ Combobulate treats these as a configuration management problem with a familiar p
 
 Combobulate is one piece of a broader system. The tool itself is portable — designed for internal use, public sharing, and developing independent upstream repositories — but the reference ecosystem includes:
 
-**[combobulatory](https://github.com/shift-leftists/combobulatory)** — A public upstream repository hosting common skills, steering files, hooks, and other distributable assets. This is the shared library that consuming projects can draw from: adopt what fits, exclude what doesn't, override targeting as needed. Think of it as the community package registry for development environment configuration.
+**[combobulatory](https://github.com/shift-leftists/combobulatory)** — A public upstream repository hosting common skills, steering files, hooks, and other distributable boblets. This is the shared library that consuming projects can draw from: adopt what fits, exclude what doesn't, override targeting as needed. Think of it as the community package registry for development environment configuration — a curated collection of combobs ready to sync into your project.
 
-**[combobulist](https://github.com/shift-leftists/combobulist)** — The maintenance and security layer for combobulatory. Responsible for ingesting new assets, running security scans, validating consistency, and managing the lifecycle of individual distributable units within the upstream. It ensures that what combobulatory serves has been reviewed, is internally consistent, and meets the security bar before any consumer sees it.
+**[combobulist](https://github.com/shift-leftists/combobulist)** — The maintenance and security layer for combobulatory. Responsible for ingesting new bobs, running security scans, validating consistency, and managing the lifecycle of individual comboblets within the upstream. It ensures that what combobulatory serves has been reviewed, is internally consistent, and meets the security bar before any consumer sees it.
 
-These repositories demonstrate the pattern, but they aren't special. Any organization can stand up its own upstream with its own trust policies — combobulate doesn't privilege one source over another. The architecture is designed so that a platform team can fork, extend, or build from scratch without depending on anything hosted here.
+These repositories demonstrate the pattern, but they aren't special. Any organization can stand up its own upstream with its own trust policies and its own collection of boblets — combobulate doesn't privilege one source over another. The architecture is designed so that a platform team can fork, extend, or build from scratch without depending on anything hosted here.
 
 ## Installation
 
